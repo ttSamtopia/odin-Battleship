@@ -1,0 +1,22 @@
+body {
+	font-family: sans-serif;
+	text-align: center;
+}
+
+.boards {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 3rem;
+}
+
+.board {
+	display: grid;
+	grid-template-columns: repeat(10, 2rem);
+	grid-auto-rows: 2rem;
+	gap: 2px;
+}
+
+.cell {
+	background: lightblue;
+}
