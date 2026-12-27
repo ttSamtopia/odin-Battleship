@@ -150,3 +150,27 @@ test("An attack outside the board is not saved", () => {
 	testGameboard.receiveAttack(0, -1);
 	expect(testGameboard.misses).toHaveLength(0);
 });
+
+test("All ships are sunk once every ship has taken all its hits", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(2, 0, 0, "horizontal");
+	testGameboard.placeShip(1, 5, 5, "horizontal");
+	testGameboard.receiveAttack(0, 0);
+	testGameboard.receiveAttack(0, 1);
+	testGameboard.receiveAttack(5, 5);
+	expect(testGameboard.allShipsSunk()).toBe(true);
+});
+
+test("All ships are not sunk while one is still afloat", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(2, 0, 0, "horizontal");
+	testGameboard.placeShip(1, 5, 5, "horizontal");
+	testGameboard.receiveAttack(0, 0);
+	testGameboard.receiveAttack(0, 1);
+	expect(testGameboard.allShipsSunk()).toBe(false);
+});
+
+test("All ships are not sunk on a board with no ships", () => {
+	const testGameboard = new Gameboard();
+	expect(testGameboard.allShipsSunk()).toBe(false);
+});
