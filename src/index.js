@@ -28,5 +28,5 @@ const enemy = new ComputerPlayer();
 placeFleet(player, playerFleet);
 placeFleet(enemy, enemyFleet);
 
-renderBoard(document.querySelector("#player-board"));
-renderBoard(document.querySelector("#enemy-board"));
+renderBoard(document.querySelector("#player-board"), player.gameboard);
+renderBoard(document.querySelector("#enemy-board"), enemy.gameboard);
