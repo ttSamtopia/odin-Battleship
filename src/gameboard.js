@@ -4,6 +4,7 @@ export default class Gameboard {
 	#board = [];
 	#misses = [];
 	#hits = [];
+	#ships = [];
 
 	constructor() {
 		for (let row = 0; row < 10; row++) {
@@ -68,6 +69,7 @@ export default class Gameboard {
 		}
 
 		const ship = new Ship(length);
+		this.#ships.push(ship);
 		for (let i = 0; i < length; i++) {
 			this.#board[row][col] = ship;
 			if (direction === "horizontal") {
@@ -77,5 +79,12 @@ export default class Gameboard {
 			}
 		}
 		return true;
+	}
+
+	allShipsSunk() {
+		if (this.#ships.length === 0) {
+			return false;
+		}
+		return this.#ships.every((ship) => ship.isSunk());
 	}
 }
