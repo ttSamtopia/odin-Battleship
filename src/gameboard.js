@@ -18,6 +18,21 @@ export default class Gameboard {
 	}
 
 	placeShip(length, row, col, direction) {
+		// Check every square first, so a rejected ship leaves no pieces behind
+		for (let i = 0; i < length; i++) {
+			const nextRow = direction === "horizontal" ? row : row + i;
+			const nextCol = direction === "horizontal" ? col + i : col;
+			if (
+				nextRow < 0 ||
+				nextRow > 9 ||
+				nextCol < 0 ||
+				nextCol > 9 ||
+				this.#board[nextRow][nextCol] !== null
+			) {
+				return false;
+			}
+		}
+
 		const ship = new Ship(length);
 		for (let i = 0; i < length; i++) {
 			this.#board[row][col] = ship;
@@ -27,5 +42,6 @@ export default class Gameboard {
 				row++;
 			}
 		}
+		return true;
 	}
 }
