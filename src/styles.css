@@ -20,3 +20,16 @@ body {
 .cell {
 	background: lightblue;
 }
+
+.ship {
+	background: gray;
+}
+
+.hit {
+	background: crimson;
+}
+
+.miss {
+	background: white;
+	border: 2px solid gray;
+}
