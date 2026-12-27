@@ -1,4 +1,4 @@
-import Player, { ComputerPlayer } from "./player.js";
+import { Player, ComputerPlayer } from "./player.js";
 
 test("Player has its own gameboard", () => {
 	const testPlayer = new Player();
