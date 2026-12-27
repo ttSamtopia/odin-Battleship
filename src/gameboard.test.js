@@ -104,3 +104,49 @@ test("Missed attacks are saved", () => {
 	testGameboard.receiveAttack(6, 4);
 	expect(testGameboard.misses).toContainEqual([6, 4]);
 });
+
+test("Hits are saved", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	testGameboard.receiveAttack(4, 6);
+	expect(testGameboard.hits).toContainEqual([4, 6]);
+});
+
+test("A repeated attack on a hit square returns null", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	testGameboard.receiveAttack(4, 6);
+	expect(testGameboard.receiveAttack(4, 6)).toBeNull();
+});
+
+test("A repeated attack does no extra damage", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	testGameboard.receiveAttack(4, 6);
+	testGameboard.receiveAttack(4, 6);
+	expect(testGameboard.shipAt(4, 6).hits).toBe(1);
+});
+
+test("A repeated attack on a missed square returns null", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.receiveAttack(6, 4);
+	expect(testGameboard.receiveAttack(6, 4)).toBeNull();
+});
+
+test("A repeated miss is saved only once", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.receiveAttack(6, 4);
+	testGameboard.receiveAttack(6, 4);
+	expect(testGameboard.misses).toHaveLength(1);
+});
+
+test("An attack outside the board returns null", () => {
+	const testGameboard = new Gameboard();
+	expect(testGameboard.receiveAttack(10, 0)).toBeNull();
+});
+
+test("An attack outside the board is not saved", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.receiveAttack(0, -1);
+	expect(testGameboard.misses).toHaveLength(0);
+});

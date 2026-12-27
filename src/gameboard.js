@@ -3,6 +3,7 @@ import Ship from "./ship.js";
 export default class Gameboard {
 	#board = [];
 	#misses = [];
+	#hits = [];
 
 	constructor() {
 		for (let row = 0; row < 10; row++) {
@@ -18,13 +19,32 @@ export default class Gameboard {
 		return this.#misses;
 	}
 
+	get hits() {
+		return this.#hits;
+	}
+
 	shipAt(row, col) {
 		return this.#board[row][col];
 	}
 
+	#wasAttacked(row, col) {
+		const attacked = this.#hits.concat(this.#misses);
+		return attacked.some(([r, c]) => r === row && c === col);
+	}
+
 	receiveAttack(row, col) {
+		if (
+			row < 0 ||
+			row > 9 ||
+			col < 0 ||
+			col > 9 ||
+			this.#wasAttacked(row, col)
+		) {
+			return null;
+		}
 		if (this.#board[row][col] !== null) {
 			this.#board[row][col].hit();
+			this.#hits.push([row, col]);
 			return true;
 		} else {
 			this.#misses.push([row, col]);
