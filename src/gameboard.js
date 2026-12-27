@@ -24,7 +24,7 @@ export default class Gameboard {
 		return this.#hits;
 	}
 
-	shipAt(row, col) {
+	getShipAt(row, col) {
 		return this.#board[row][col];
 	}
 
@@ -81,7 +81,7 @@ export default class Gameboard {
 		return true;
 	}
 
-	allShipsSunk() {
+	checkAllShipsSunk() {
 		if (this.#ships.length === 0) {
 			return false;
 		}

@@ -1,41 +1,41 @@
 import Gameboard from "./gameboard.js";
 import Ship from "./ship.js";
 
-//shipAt Tests
+//getShipAt Tests
 test("Get ship from starting square when horizontal", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "horizontal");
-	expect(testGameboard.shipAt(4, 4) instanceof Ship).toBe(true);
+	expect(testGameboard.getShipAt(4, 4) instanceof Ship).toBe(true);
 });
 
 test("Get ship from last square when horizontal", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "horizontal");
-	expect(testGameboard.shipAt(4, 7)).toBe(testGameboard.shipAt(4, 4));
+	expect(testGameboard.getShipAt(4, 7)).toBe(testGameboard.getShipAt(4, 4));
 });
 
 test("Ship does not extend past its length when horizontal", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "horizontal");
-	expect(testGameboard.shipAt(4, 8)).toBeNull();
+	expect(testGameboard.getShipAt(4, 8)).toBeNull();
 });
 
 test("Get ship from starting square when vertical", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "vertical");
-	expect(testGameboard.shipAt(4, 4) instanceof Ship).toBe(true);
+	expect(testGameboard.getShipAt(4, 4) instanceof Ship).toBe(true);
 });
 
 test("Get ship from last square when vertical", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "vertical");
-	expect(testGameboard.shipAt(7, 4)).toBe(testGameboard.shipAt(4, 4));
+	expect(testGameboard.getShipAt(7, 4)).toBe(testGameboard.getShipAt(4, 4));
 });
 
 test("Ship does not extend past its length when vertical", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "vertical");
-	expect(testGameboard.shipAt(8, 4)).toBeNull();
+	expect(testGameboard.getShipAt(8, 4)).toBeNull();
 });
 
 //placeShip Tests
@@ -62,7 +62,7 @@ test("Returns false when the ship starts off the board", () => {
 test("Places nothing when the ship goes off the board", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 0, 7, "horizontal");
-	expect(testGameboard.shipAt(0, 7)).toBeNull();
+	expect(testGameboard.getShipAt(0, 7)).toBeNull();
 });
 
 test("Returns false when the ship overlaps another", () => {
@@ -75,7 +75,7 @@ test("Places nothing when the ship overlaps another", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "horizontal");
 	testGameboard.placeShip(4, 2, 6, "vertical");
-	expect(testGameboard.shipAt(2, 6)).toBeNull();
+	expect(testGameboard.getShipAt(2, 6)).toBeNull();
 });
 
 //receiveAttack Tests
@@ -89,7 +89,7 @@ test("A hit ship takes damage", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "horizontal");
 	testGameboard.receiveAttack(4, 6);
-	expect(testGameboard.shipAt(4, 6).hits).toBe(1);
+	expect(testGameboard.getShipAt(4, 6).hits).toBe(1);
 });
 
 test("Missing a ship registers", () => {
@@ -124,7 +124,7 @@ test("A repeated attack does no extra damage", () => {
 	testGameboard.placeShip(4, 4, 4, "horizontal");
 	testGameboard.receiveAttack(4, 6);
 	testGameboard.receiveAttack(4, 6);
-	expect(testGameboard.shipAt(4, 6).hits).toBe(1);
+	expect(testGameboard.getShipAt(4, 6).hits).toBe(1);
 });
 
 test("A repeated attack on a missed square returns null", () => {
@@ -158,7 +158,7 @@ test("All ships are sunk once every ship has taken all its hits", () => {
 	testGameboard.receiveAttack(0, 0);
 	testGameboard.receiveAttack(0, 1);
 	testGameboard.receiveAttack(5, 5);
-	expect(testGameboard.allShipsSunk()).toBe(true);
+	expect(testGameboard.checkAllShipsSunk()).toBe(true);
 });
 
 test("All ships are not sunk while one is still afloat", () => {
@@ -167,10 +167,10 @@ test("All ships are not sunk while one is still afloat", () => {
 	testGameboard.placeShip(1, 5, 5, "horizontal");
 	testGameboard.receiveAttack(0, 0);
 	testGameboard.receiveAttack(0, 1);
-	expect(testGameboard.allShipsSunk()).toBe(false);
+	expect(testGameboard.checkAllShipsSunk()).toBe(false);
 });
 
 test("All ships are not sunk on a board with no ships", () => {
 	const testGameboard = new Gameboard();
-	expect(testGameboard.allShipsSunk()).toBe(false);
+	expect(testGameboard.checkAllShipsSunk()).toBe(false);
 });
