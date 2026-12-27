@@ -1,6 +1,7 @@
 import Gameboard from "./gameboard.js";
 import Ship from "./ship.js";
 
+//shipAt Tests
 test("Get ship from starting square when horizontal", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(4, 4, 4, "horizontal");
@@ -37,6 +38,7 @@ test("Ship does not extend past its length when vertical", () => {
 	expect(testGameboard.shipAt(8, 4)).toBeNull();
 });
 
+//placeShip Tests
 test("Returns true when the ship fits", () => {
 	const testGameboard = new Gameboard();
 	expect(testGameboard.placeShip(4, 0, 6, "horizontal")).toBe(true);
@@ -74,4 +76,31 @@ test("Places nothing when the ship overlaps another", () => {
 	testGameboard.placeShip(4, 4, 4, "horizontal");
 	testGameboard.placeShip(4, 2, 6, "vertical");
 	expect(testGameboard.shipAt(2, 6)).toBeNull();
+});
+
+//receiveAttack Tests
+test("Hitting a ship registers", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	expect(testGameboard.receiveAttack(4, 6)).toBe(true);
+});
+
+test("A hit ship takes damage", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	testGameboard.receiveAttack(4, 6);
+	expect(testGameboard.shipAt(4, 6).hits).toBe(1);
+});
+
+test("Missing a ship registers", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	expect(testGameboard.receiveAttack(6, 4)).toBe(false);
+});
+
+test("Missed attacks are saved", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(4, 4, 4, "horizontal");
+	testGameboard.receiveAttack(6, 4);
+	expect(testGameboard.misses).toContainEqual([6, 4]);
 });

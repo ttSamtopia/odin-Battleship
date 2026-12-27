@@ -2,6 +2,7 @@ import Ship from "./ship.js";
 
 export default class Gameboard {
 	#board = [];
+	#misses = [];
 
 	constructor() {
 		for (let row = 0; row < 10; row++) {
@@ -13,12 +14,25 @@ export default class Gameboard {
 		}
 	}
 
+	get misses() {
+		return this.#misses;
+	}
+
 	shipAt(row, col) {
 		return this.#board[row][col];
 	}
 
+	receiveAttack(row, col) {
+		if (this.#board[row][col] !== null) {
+			this.#board[row][col].hit();
+			return true;
+		} else {
+			this.#misses.push([row, col]);
+			return false;
+		}
+	}
+
 	placeShip(length, row, col, direction) {
-		// Check every square first, so a rejected ship leaves no pieces behind
 		for (let i = 0; i < length; i++) {
 			const nextRow = direction === "horizontal" ? row : row + i;
 			const nextCol = direction === "horizontal" ? col + i : col;
