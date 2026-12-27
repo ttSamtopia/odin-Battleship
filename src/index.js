@@ -1,0 +1,32 @@
+import { Player, ComputerPlayer } from "./player.js";
+import renderBoard from "./dom.js";
+
+const playerFleet = [
+	{ length: 5, row: 0, col: 0, direction: "horizontal" },
+	{ length: 4, row: 2, col: 3, direction: "vertical" },
+	{ length: 3, row: 4, col: 6, direction: "horizontal" },
+	{ length: 3, row: 6, col: 0, direction: "vertical" },
+	{ length: 2, row: 9, col: 5, direction: "horizontal" },
+];
+
+const enemyFleet = [
+	{ length: 5, row: 1, col: 8, direction: "vertical" },
+	{ length: 4, row: 0, col: 1, direction: "horizontal" },
+	{ length: 3, row: 7, col: 4, direction: "horizontal" },
+	{ length: 3, row: 3, col: 1, direction: "vertical" },
+	{ length: 2, row: 9, col: 8, direction: "horizontal" },
+];
+
+function placeFleet(player, fleet) {
+	fleet.forEach(({ length, row, col, direction }) => {
+		player.gameboard.placeShip(length, row, col, direction);
+	});
+}
+
+const player = new Player();
+const enemy = new ComputerPlayer();
+placeFleet(player, playerFleet);
+placeFleet(enemy, enemyFleet);
+
+renderBoard(document.querySelector("#player-board"), player.gameboard, true);
+renderBoard(document.querySelector("#enemy-board"), enemy.gameboard, false);
