@@ -38,12 +38,23 @@ function renderBoards() {
 
 let isPlayerTurn = true;
 
+function playComputerTurn() {
+	let isHit = true;
+	while (isHit && !player.gameboard.checkAllShipsSunk()) {
+		isHit = enemy.attack(player.gameboard);
+	}
+	isPlayerTurn = true;
+}
+
 enemyBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
 	if (!isPlayerTurn || row === undefined || col === undefined) return;
 	const result = enemy.gameboard.receiveAttack(Number(row), Number(col));
 	if (result === null) return;
-	if (result === false) isPlayerTurn = false;
+	if (result === false) {
+		isPlayerTurn = false;
+		playComputerTurn();
+	}
 	renderBoards();
 });
 
