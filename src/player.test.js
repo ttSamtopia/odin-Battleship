@@ -5,6 +5,17 @@ test("Player has its own gameboard", () => {
 	expect(testPlayer.gameboard.getShipAt(0, 0)).toBeNull();
 });
 
+test("ComputerPlayer never attacks the same square twice", () => {
+	const computer = new ComputerPlayer();
+	const opponent = new Player();
+	for (let i = 0; i < 100; i++) {
+		computer.attack(opponent.gameboard);
+	}
+	expect(
+		opponent.gameboard.hits.concat(opponent.gameboard.misses).length,
+	).toBe(100);
+});
+
 test("Players do not share a gameboard", () => {
 	const testPlayer = new Player();
 	const testComputer = new ComputerPlayer();

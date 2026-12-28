@@ -6,4 +6,14 @@ export class Player {
 	}
 }
 
-export class ComputerPlayer extends Player {}
+export class ComputerPlayer extends Player {
+	attack(gameboard) {
+		let successfulTurn = null;
+		while (successfulTurn === null) {
+			const row = Math.floor(Math.random() * 10);
+			const col = Math.floor(Math.random() * 10);
+			successfulTurn = gameboard.receiveAttack(row, col);
+		}
+		return successfulTurn;
+	}
+}
