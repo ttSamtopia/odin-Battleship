@@ -1,33 +1,16 @@
 import { Player, ComputerPlayer } from "./player.js";
 import renderBoard from "./dom.js";
+import Gameboard from "./gameboard.js";
 
-const playerFleet = [
-	{ length: 5, row: 0, col: 0, direction: "horizontal" },
-	{ length: 4, row: 2, col: 3, direction: "vertical" },
-	{ length: 3, row: 4, col: 6, direction: "horizontal" },
-	{ length: 3, row: 6, col: 0, direction: "vertical" },
-	{ length: 2, row: 9, col: 5, direction: "horizontal" },
-];
-
-const enemyFleet = [
-	{ length: 5, row: 1, col: 8, direction: "vertical" },
-	{ length: 4, row: 0, col: 1, direction: "horizontal" },
-	{ length: 3, row: 7, col: 4, direction: "horizontal" },
-	{ length: 3, row: 3, col: 1, direction: "vertical" },
-	{ length: 2, row: 9, col: 8, direction: "horizontal" },
-];
-
-function placeFleet(player, fleet) {
-	fleet.forEach(({ length, row, col, direction }) => {
-		player.gameboard.placeShip(length, row, col, direction);
-	});
-}
+const fleetLengths = [5, 4, 3, 3, 2];
 
 const player = new Player();
 const enemy = new ComputerPlayer();
-placeFleet(player, playerFleet);
-placeFleet(enemy, enemyFleet);
+player.gameboard.placeShipsRandomly(fleetLengths);
+enemy.gameboard.placeShipsRandomly(fleetLengths);
 
+const shuffleButton = document.querySelector("#shuffle");
+const startButton = document.querySelector("#start");
 const playerBoard = document.querySelector("#player-board");
 const enemyBoard = document.querySelector("#enemy-board");
 const message = document.querySelector("#message");
@@ -37,7 +20,7 @@ function renderBoards() {
 	renderBoard(enemyBoard, enemy.gameboard, false);
 }
 
-let isPlayerTurn = true;
+let isPlayerTurn = false;
 
 function playComputerTurn() {
 	let isHit = true;
@@ -59,6 +42,18 @@ function checkWinner() {
 		announceWinner("Computer");
 	}
 }
+
+shuffleButton.addEventListener("click", () => {
+	player.gameboard = new Gameboard();
+	player.gameboard.placeShipsRandomly(fleetLengths);
+	renderBoards();
+});
+
+startButton.addEventListener("click", () => {
+	isPlayerTurn = true;
+	shuffleButton.setAttribute("disabled", "");
+	startButton.setAttribute("disabled", "");
+});
 
 enemyBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
