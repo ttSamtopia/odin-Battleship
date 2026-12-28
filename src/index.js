@@ -28,5 +28,19 @@ const enemy = new ComputerPlayer();
 placeFleet(player, playerFleet);
 placeFleet(enemy, enemyFleet);
 
-renderBoard(document.querySelector("#player-board"), player.gameboard, true);
-renderBoard(document.querySelector("#enemy-board"), enemy.gameboard, false);
+const playerBoard = document.querySelector("#player-board");
+const enemyBoard = document.querySelector("#enemy-board");
+
+function renderBoards() {
+	renderBoard(playerBoard, player.gameboard, true);
+	renderBoard(enemyBoard, enemy.gameboard, false);
+}
+
+enemyBoard.addEventListener("click", (event) => {
+	const { row, col } = event.target.dataset;
+	if (row === undefined || col === undefined) return;
+	enemy.gameboard.receiveAttack(Number(row), Number(col));
+	renderBoards();
+});
+
+renderBoards();
