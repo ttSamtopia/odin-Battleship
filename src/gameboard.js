@@ -81,6 +81,19 @@ export default class Gameboard {
 		return true;
 	}
 
+	placeShipsRandomly(lengths) {
+		lengths.forEach((length) => {
+			let isPlaced = false;
+			while (!isPlaced) {
+				const row = Math.floor(Math.random() * 10);
+				const col = Math.floor(Math.random() * 10);
+				const direction =
+					Math.random() < 0.5 ? "horizontal" : "vertical";
+				isPlaced = this.placeShip(length, row, col, direction);
+			}
+		});
+	}
+
 	checkAllShipsSunk() {
 		if (this.#ships.length === 0) {
 			return false;

@@ -3,6 +3,17 @@ body {
 	text-align: center;
 }
 
+.controls {
+	display: flex;
+	justify-content: center;
+	gap: 1rem;
+}
+
+button {
+	font: inherit;
+	padding: 0.5rem 1rem;
+}
+
 .boards {
 	display: flex;
 	flex-wrap: wrap;

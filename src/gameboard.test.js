@@ -174,3 +174,18 @@ test("All ships are not sunk on a board with no ships", () => {
 	const testGameboard = new Gameboard();
 	expect(testGameboard.checkAllShipsSunk()).toBe(false);
 });
+
+//placeShipsRandomly Tests
+test("Randomly placed ships cover exactly their combined length", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShipsRandomly([5, 4, 3, 3, 2]);
+	let shipCells = 0;
+	for (let row = 0; row < 10; row++) {
+		for (let col = 0; col < 10; col++) {
+			if (testGameboard.getShipAt(row, col) !== null) {
+				shipCells++;
+			}
+		}
+	}
+	expect(shipCells).toBe(17);
+});
