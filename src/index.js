@@ -30,6 +30,7 @@ placeFleet(enemy, enemyFleet);
 
 const playerBoard = document.querySelector("#player-board");
 const enemyBoard = document.querySelector("#enemy-board");
+const message = document.querySelector("#message");
 
 function renderBoards() {
 	renderBoard(playerBoard, player.gameboard, true);
@@ -46,6 +47,19 @@ function playComputerTurn() {
 	isPlayerTurn = true;
 }
 
+function announceWinner(name) {
+	message.textContent = name === "You" ? "You win!" : `${name} wins!`;
+	isPlayerTurn = false;
+}
+
+function checkWinner() {
+	if (enemy.gameboard.checkAllShipsSunk()) {
+		announceWinner("You");
+	} else if (player.gameboard.checkAllShipsSunk()) {
+		announceWinner("Computer");
+	}
+}
+
 enemyBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
 	if (!isPlayerTurn || row === undefined || col === undefined) return;
@@ -55,6 +69,7 @@ enemyBoard.addEventListener("click", (event) => {
 		isPlayerTurn = false;
 		playComputerTurn();
 	}
+	checkWinner();
 	renderBoards();
 });
 
