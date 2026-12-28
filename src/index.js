@@ -36,10 +36,14 @@ function renderBoards() {
 	renderBoard(enemyBoard, enemy.gameboard, false);
 }
 
+let isPlayerTurn = true;
+
 enemyBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
-	if (row === undefined || col === undefined) return;
-	enemy.gameboard.receiveAttack(Number(row), Number(col));
+	if (!isPlayerTurn || row === undefined || col === undefined) return;
+	const result = enemy.gameboard.receiveAttack(Number(row), Number(col));
+	if (result === null) return;
+	if (result === false) isPlayerTurn = false;
 	renderBoards();
 });
 
