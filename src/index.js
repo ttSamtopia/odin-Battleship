@@ -31,6 +31,8 @@ const readyButton = document.querySelector("#ready");
 let selectedShip = null;
 let hasStarted = false;
 let isSecondPlacement = false;
+let canEndTurn = false;
+let isEnterHeld = false;
 
 function renderBoards() {
 	if (isTwoPlayer) {
@@ -113,16 +115,33 @@ shuffleButton.addEventListener("click", () => {
 readyButton.addEventListener("click", () => {
 	cover.classList.add("hidden");
 	game.classList.remove("hidden");
+	if (hasStarted) isPlayerTurn = true;
+});
+
+// One action per press: a held Enter must not run past the cover screen.
+document.addEventListener("keydown", (event) => {
+	if (event.key !== "Enter" || isEnterHeld) return;
+	isEnterHeld = true;
+	if (!cover.classList.contains("hidden")) {
+		readyButton.click();
+	} else if (canEndTurn) {
+		canEndTurn = false;
+		message.textContent = "";
+		switchPlayers();
+		showCover();
+	}
+});
+
+document.addEventListener("keyup", (event) => {
+	if (event.key === "Enter") isEnterHeld = false;
 });
 
 startButton.addEventListener("click", () => {
-	if (isTwoPlayer) {
+	if (isTwoPlayer && !isSecondPlacement) {
+		isSecondPlacement = true;
 		switchPlayers();
 		showCover();
-		if (!isSecondPlacement) {
-			isSecondPlacement = true;
-			return;
-		}
+		return;
 	}
 	isPlayerTurn = true;
 	hasStarted = true;
@@ -130,6 +149,19 @@ startButton.addEventListener("click", () => {
 	hint.textContent = "";
 	shuffleButton.setAttribute("disabled", "");
 	startButton.setAttribute("disabled", "");
+
+	const isSecondStarting = Math.random() < 0.5;
+	if (isTwoPlayer) {
+		// The second player is still current here, so swap back unless they start.
+		if (!isSecondStarting) switchPlayers();
+		showCover();
+		return;
+	}
+	if (isSecondStarting) {
+		message.textContent = "Computer went first.";
+		playComputerTurn();
+		checkWinner();
+	}
 	renderBoards();
 });
 
@@ -215,9 +247,15 @@ enemyBoard.addEventListener("click", (event) => {
 	if (!isPlayerTurn || row === undefined || col === undefined) return;
 	const result = opponent.gameboard.receiveAttack(Number(row), Number(col));
 	if (result === null) return;
+	message.textContent = "";
 	if (result === false) {
 		isPlayerTurn = false;
-		playComputerTurn();
+		if (isTwoPlayer) {
+			canEndTurn = true;
+			message.textContent = "Miss. Press Enter to end your turn.";
+		} else {
+			playComputerTurn();
+		}
 	}
 	checkWinner();
 	renderBoards();
