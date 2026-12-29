@@ -51,6 +51,39 @@ test("ComputerPlayer finishes a ship in the corner", () => {
 	expect(gameboard.checkAllShipsSunk()).toBe(true);
 });
 
+test("ComputerPlayer shoots at random again after a sink", () => {
+	const computer = new ComputerPlayer();
+	const { gameboard } = new Player();
+	gameboard.placeShip(1, 5, 5, "horizontal");
+	jest.spyOn(Math, "random")
+		.mockReturnValueOnce(0.5)
+		.mockReturnValueOnce(0.5)
+		.mockReturnValueOnce(0)
+		.mockReturnValueOnce(0);
+
+	computer.attack(gameboard);
+	computer.attack(gameboard);
+
+	expect(gameboard.misses).toEqual([[0, 0]]);
+});
+
+test("ComputerPlayer keeps hunting a ship touching a sunk one", () => {
+	const computer = new ComputerPlayer();
+	const { gameboard } = new Player();
+	gameboard.placeShip(2, 5, 5, "horizontal");
+	gameboard.placeShip(1, 4, 5, "horizontal");
+	jest.spyOn(Math, "random")
+		.mockReturnValueOnce(0.5)
+		.mockReturnValueOnce(0.5);
+
+	computer.attack(gameboard);
+	for (let i = 0; i < 4; i++) {
+		computer.attack(gameboard);
+	}
+
+	expect(gameboard.checkAllShipsSunk()).toBe(true);
+});
+
 test("Players do not share a gameboard", () => {
 	const testPlayer = new Player();
 	const testComputer = new ComputerPlayer();

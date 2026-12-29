@@ -26,9 +26,19 @@ export class ComputerPlayer extends Player {
 			result = gameboard.receiveAttack(row, col);
 		}
 		if (result) {
-			this.#openHits.push([row, col]);
+			this.#rememberHit(gameboard, row, col);
 		}
 		return result;
+	}
+
+	#rememberHit(gameboard, row, col) {
+		this.#openHits.push([row, col]);
+		const ship = gameboard.getShipAt(row, col);
+		if (ship.isSunk()) {
+			this.#openHits = this.#openHits.filter(
+				([r, c]) => gameboard.getShipAt(r, c) !== ship,
+			);
+		}
 	}
 
 	#findNeighbors() {
