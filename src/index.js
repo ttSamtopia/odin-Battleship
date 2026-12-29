@@ -24,9 +24,13 @@ const nameTwo = document.querySelector("#name-two");
 const game = document.querySelector("#game");
 const ownHeading = document.querySelector("#own-heading");
 const enemyHeading = document.querySelector("#enemy-heading");
+const cover = document.querySelector("#cover");
+const coverText = document.querySelector("#cover-text");
+const readyButton = document.querySelector("#ready");
 
 let selectedShip = null;
 let hasStarted = false;
+let isSecondPlacement = false;
 
 function renderBoards() {
 	if (isTwoPlayer) {
@@ -54,6 +58,20 @@ function startGame(secondPlayer) {
 	namesForm.classList.add("hidden");
 	game.classList.remove("hidden");
 	renderBoards();
+}
+
+function switchPlayers() {
+	const previous = current;
+	current = opponent;
+	opponent = previous;
+}
+
+function showCover() {
+	selectedShip = null;
+	renderBoards();
+	coverText.textContent = `Pass the device to ${current.name}`;
+	game.classList.add("hidden");
+	cover.classList.remove("hidden");
 }
 
 function announceWinner(name) {
@@ -92,7 +110,20 @@ shuffleButton.addEventListener("click", () => {
 	renderBoards();
 });
 
+readyButton.addEventListener("click", () => {
+	cover.classList.add("hidden");
+	game.classList.remove("hidden");
+});
+
 startButton.addEventListener("click", () => {
+	if (isTwoPlayer) {
+		switchPlayers();
+		showCover();
+		if (!isSecondPlacement) {
+			isSecondPlacement = true;
+			return;
+		}
+	}
 	isPlayerTurn = true;
 	hasStarted = true;
 	selectedShip = null;
