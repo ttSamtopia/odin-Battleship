@@ -9,6 +9,11 @@ import {
 	showNames,
 	lockPlacement,
 } from "./dom.js";
+import {
+	getSelectedShip,
+	clearSelection,
+	setUpPlacement,
+} from "./placement.js";
 
 let current = new Player("You");
 let opponent = null;
@@ -26,8 +31,6 @@ const nameOne = document.querySelector("#name-one");
 const nameTwo = document.querySelector("#name-two");
 const readyButton = document.querySelector("#ready");
 
-let selectedShip = null;
-let isDraggingShip = false;
 let hasStarted = false;
 let isSecondPlacement = false;
 let canEndTurn = false;
@@ -41,7 +44,7 @@ function renderBoards() {
 		playerBoard,
 		current.gameboard,
 		true,
-		selectedShip,
+		getSelectedShip(),
 		!hasStarted,
 	);
 	renderBoard(enemyBoard, opponent.gameboard, false);
@@ -68,7 +71,7 @@ function switchPlayers() {
 }
 
 function showCover() {
-	selectedShip = null;
+	clearSelection();
 	renderBoards();
 	showCoverScreen(current.name);
 }
@@ -103,7 +106,7 @@ namesForm.addEventListener("submit", (event) => {
 
 shuffleButton.addEventListener("click", () => {
 	current.shuffleShips();
-	selectedShip = null;
+	clearSelection();
 	renderBoards();
 });
 
@@ -138,7 +141,7 @@ startButton.addEventListener("click", () => {
 	}
 	isPlayerTurn = true;
 	hasStarted = true;
-	selectedShip = null;
+	clearSelection();
 	lockPlacement();
 
 	const isSecondStarting = Math.random() < 0.5;
@@ -153,88 +156,6 @@ startButton.addEventListener("click", () => {
 		checkWinner();
 	}
 	renderBoards();
-});
-
-playerBoard.addEventListener("click", (event) => {
-	const { row, col } = event.target.dataset;
-	if (hasStarted || row === undefined || col === undefined) return;
-	selectedShip = current.gameboard.getShipAt(Number(row), Number(col));
-	renderBoards();
-});
-
-document.addEventListener("keydown", (event) => {
-	if (event.key.toLowerCase() !== "r" || event.ctrlKey || event.metaKey) {
-		return;
-	}
-	const cell = playerBoard.querySelector(".selected");
-	if (cell === null) return;
-	const { row, col } = cell.dataset;
-	if (current.gameboard.rotateShip(Number(row), Number(col))) {
-		renderBoards();
-	}
-});
-
-playerBoard.addEventListener("dragstart", (event) => {
-	isDraggingShip = true;
-	event.dataTransfer.setData(
-		"text/plain",
-		JSON.stringify(event.target.dataset),
-	);
-
-	const { row, col } = event.target.dataset;
-	const ship = current.gameboard.getShipAt(Number(row), Number(col));
-	playerBoard.querySelectorAll(".cell").forEach((cell) => {
-		const { row, col } = cell.dataset;
-		if (current.gameboard.getShipAt(Number(row), Number(col)) === ship) {
-			cell.classList.add("dragging");
-		}
-	});
-});
-
-playerBoard.addEventListener("dragover", (event) => {
-	event.preventDefault();
-});
-
-playerBoard.addEventListener("dragenter", (event) => {
-	if (!isDraggingShip || !event.target.classList.contains("cell")) return;
-	event.target.classList.add("drop-target");
-});
-
-playerBoard.addEventListener("dragleave", (event) => {
-	event.target.classList.remove("drop-target");
-});
-
-playerBoard.addEventListener("dragend", () => {
-	isDraggingShip = false;
-	playerBoard.querySelectorAll(".dragging").forEach((cell) => {
-		cell.classList.remove("dragging");
-	});
-	const cell = playerBoard.querySelector(".drop-target");
-	if (cell !== null) cell.classList.remove("drop-target");
-});
-
-playerBoard.addEventListener("drop", (event) => {
-	event.preventDefault();
-	if (!isDraggingShip) return;
-	isDraggingShip = false;
-	if (hasStarted) return;
-	const { row: newRow, col: newCol } = event.target.dataset;
-	const { row: oldRow, col: oldCol } = JSON.parse(
-		event.dataTransfer.getData("text/plain"),
-	);
-	if (!newRow || !newCol || !oldRow || !oldCol) {
-		return false;
-	}
-	if (
-		current.gameboard.moveShip(
-			Number(oldRow),
-			Number(oldCol),
-			Number(newRow),
-			Number(newCol),
-		)
-	) {
-		renderBoards();
-	}
 });
 
 enemyBoard.addEventListener("click", (event) => {
@@ -255,3 +176,10 @@ enemyBoard.addEventListener("click", (event) => {
 	checkWinner();
 	renderBoards();
 });
+
+setUpPlacement(
+	playerBoard,
+	() => current.gameboard,
+	() => hasStarted,
+	renderBoards,
+);
