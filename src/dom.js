@@ -21,6 +21,7 @@ export default function renderBoard(
 				cell.classList.add("miss");
 			} else if (showShips && gameboard.getShipAt(row, col) !== null) {
 				cell.classList.add("ship");
+				cell.draggable = true;
 				if (gameboard.getShipAt(row, col) === selectedShip) {
 					cell.classList.add("selected");
 				}

@@ -36,6 +36,10 @@ button {
 	background: gray;
 }
 
+.cell[draggable="true"] {
+	cursor: grab;
+}
+
 .selected {
 	background: dimgray;
 	outline: 2px solid black;
