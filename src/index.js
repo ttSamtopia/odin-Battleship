@@ -118,7 +118,6 @@ readyButton.addEventListener("click", () => {
 	if (hasStarted) isPlayerTurn = true;
 });
 
-// One action per press: a held Enter must not run past the cover screen.
 document.addEventListener("keydown", (event) => {
 	if (event.key !== "Enter" || isEnterHeld) return;
 	isEnterHeld = true;
@@ -152,7 +151,6 @@ startButton.addEventListener("click", () => {
 
 	const isSecondStarting = Math.random() < 0.5;
 	if (isTwoPlayer) {
-		// The second player is still current here, so swap back unless they start.
 		if (!isSecondStarting) switchPlayers();
 		showCover();
 		return;
