@@ -61,3 +61,25 @@ button {
 	background: white;
 	border: 2px solid gray;
 }
+
+/* Holds its line while empty, so the boards don't jump */
+#message {
+	min-height: 1.5rem;
+}
+
+.names {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+input {
+	font: inherit;
+	padding: 0.5rem;
+}
+
+/* Last, so it beats display rules like .controls */
+.hidden {
+	display: none;
+}

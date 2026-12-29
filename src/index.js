@@ -4,10 +4,10 @@ import Gameboard from "./gameboard.js";
 
 const fleetLengths = [5, 4, 3, 3, 2];
 
-const player = new Player();
-const enemy = new ComputerPlayer();
-player.gameboard.placeShipsRandomly(fleetLengths);
-enemy.gameboard.placeShipsRandomly(fleetLengths);
+let current = new Player("You");
+let opponent = null;
+let isTwoPlayer = false;
+current.gameboard.placeShipsRandomly(fleetLengths);
 
 const shuffleButton = document.querySelector("#shuffle");
 const startButton = document.querySelector("#start");
@@ -15,23 +15,65 @@ const playerBoard = document.querySelector("#player-board");
 const enemyBoard = document.querySelector("#enemy-board");
 const message = document.querySelector("#message");
 const hint = document.querySelector("#hint");
+const modeButtons = document.querySelector("#mode");
+const computerButton = document.querySelector("#vs-computer");
+const twoPlayerButton = document.querySelector("#two-players");
+const namesForm = document.querySelector("#names");
+const nameOne = document.querySelector("#name-one");
+const nameTwo = document.querySelector("#name-two");
+const game = document.querySelector("#game");
+const ownHeading = document.querySelector("#own-heading");
+const enemyHeading = document.querySelector("#enemy-heading");
+const cover = document.querySelector("#cover");
+const coverText = document.querySelector("#cover-text");
+const readyButton = document.querySelector("#ready");
 
 let selectedShip = null;
 let hasStarted = false;
+let isSecondPlacement = false;
+let canEndTurn = false;
+let isEnterHeld = false;
 
 function renderBoards() {
-	renderBoard(playerBoard, player.gameboard, true, selectedShip);
-	renderBoard(enemyBoard, enemy.gameboard, false);
+	if (isTwoPlayer) {
+		ownHeading.textContent = `${current.name}'s board`;
+		enemyHeading.textContent = `${opponent.name}'s board`;
+	}
+	renderBoard(playerBoard, current.gameboard, true, selectedShip);
+	renderBoard(enemyBoard, opponent.gameboard, false);
 }
 
 let isPlayerTurn = false;
 
 function playComputerTurn() {
 	let isHit = true;
-	while (isHit && !player.gameboard.checkAllShipsSunk()) {
-		isHit = enemy.attack(player.gameboard);
+	while (isHit && !current.gameboard.checkAllShipsSunk()) {
+		isHit = opponent.attack(current.gameboard);
 	}
 	isPlayerTurn = true;
+}
+
+function startGame(secondPlayer) {
+	opponent = secondPlayer;
+	opponent.gameboard.placeShipsRandomly(fleetLengths);
+	modeButtons.classList.add("hidden");
+	namesForm.classList.add("hidden");
+	game.classList.remove("hidden");
+	renderBoards();
+}
+
+function switchPlayers() {
+	const previous = current;
+	current = opponent;
+	opponent = previous;
+}
+
+function showCover() {
+	selectedShip = null;
+	renderBoards();
+	coverText.textContent = `Pass the device to ${current.name}`;
+	game.classList.add("hidden");
+	cover.classList.remove("hidden");
 }
 
 function announceWinner(name) {
@@ -40,34 +82,93 @@ function announceWinner(name) {
 }
 
 function checkWinner() {
-	if (enemy.gameboard.checkAllShipsSunk()) {
-		announceWinner("You");
-	} else if (player.gameboard.checkAllShipsSunk()) {
-		announceWinner("Computer");
+	if (opponent.gameboard.checkAllShipsSunk()) {
+		announceWinner(current.name);
+	} else if (current.gameboard.checkAllShipsSunk()) {
+		announceWinner(opponent.name);
 	}
 }
 
+computerButton.addEventListener("click", () => {
+	startGame(new ComputerPlayer("Computer"));
+});
+
+twoPlayerButton.addEventListener("click", () => {
+	modeButtons.classList.add("hidden");
+	namesForm.classList.remove("hidden");
+});
+
+namesForm.addEventListener("submit", (event) => {
+	event.preventDefault();
+	current.name = nameOne.value;
+	isTwoPlayer = true;
+	startGame(new Player(nameTwo.value));
+});
+
 shuffleButton.addEventListener("click", () => {
-	player.gameboard = new Gameboard();
-	player.gameboard.placeShipsRandomly(fleetLengths);
+	current.gameboard = new Gameboard();
+	current.gameboard.placeShipsRandomly(fleetLengths);
 	selectedShip = null;
 	renderBoards();
 });
 
+readyButton.addEventListener("click", () => {
+	cover.classList.add("hidden");
+	game.classList.remove("hidden");
+	if (hasStarted) isPlayerTurn = true;
+});
+
+// One action per press: a held Enter must not run past the cover screen.
+document.addEventListener("keydown", (event) => {
+	if (event.key !== "Enter" || isEnterHeld) return;
+	isEnterHeld = true;
+	if (!cover.classList.contains("hidden")) {
+		readyButton.click();
+	} else if (canEndTurn) {
+		canEndTurn = false;
+		message.textContent = "";
+		switchPlayers();
+		showCover();
+	}
+});
+
+document.addEventListener("keyup", (event) => {
+	if (event.key === "Enter") isEnterHeld = false;
+});
+
 startButton.addEventListener("click", () => {
+	if (isTwoPlayer && !isSecondPlacement) {
+		isSecondPlacement = true;
+		switchPlayers();
+		showCover();
+		return;
+	}
 	isPlayerTurn = true;
 	hasStarted = true;
 	selectedShip = null;
 	hint.textContent = "";
 	shuffleButton.setAttribute("disabled", "");
 	startButton.setAttribute("disabled", "");
+
+	const isSecondStarting = Math.random() < 0.5;
+	if (isTwoPlayer) {
+		// The second player is still current here, so swap back unless they start.
+		if (!isSecondStarting) switchPlayers();
+		showCover();
+		return;
+	}
+	if (isSecondStarting) {
+		message.textContent = "Computer went first.";
+		playComputerTurn();
+		checkWinner();
+	}
 	renderBoards();
 });
 
 playerBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
 	if (hasStarted || row === undefined || col === undefined) return;
-	selectedShip = player.gameboard.getShipAt(Number(row), Number(col));
+	selectedShip = current.gameboard.getShipAt(Number(row), Number(col));
 	renderBoards();
 });
 
@@ -78,7 +179,7 @@ document.addEventListener("keydown", (event) => {
 	const cell = playerBoard.querySelector(".selected");
 	if (cell === null) return;
 	const { row, col } = cell.dataset;
-	if (player.gameboard.rotateShip(Number(row), Number(col))) {
+	if (current.gameboard.rotateShip(Number(row), Number(col))) {
 		renderBoards();
 	}
 });
@@ -90,10 +191,10 @@ playerBoard.addEventListener("dragstart", (event) => {
 	);
 
 	const { row, col } = event.target.dataset;
-	const ship = player.gameboard.getShipAt(Number(row), Number(col));
+	const ship = current.gameboard.getShipAt(Number(row), Number(col));
 	playerBoard.querySelectorAll(".cell").forEach((cell) => {
 		const { row, col } = cell.dataset;
-		if (player.gameboard.getShipAt(Number(row), Number(col)) === ship) {
+		if (current.gameboard.getShipAt(Number(row), Number(col)) === ship) {
 			cell.classList.add("dragging");
 		}
 	});
@@ -130,7 +231,7 @@ playerBoard.addEventListener("drop", (event) => {
 		return false;
 	}
 	if (
-		player.gameboard.moveShip(
+		current.gameboard.moveShip(
 			Number(oldRow),
 			Number(oldCol),
 			Number(newRow),
@@ -144,14 +245,18 @@ playerBoard.addEventListener("drop", (event) => {
 enemyBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
 	if (!isPlayerTurn || row === undefined || col === undefined) return;
-	const result = enemy.gameboard.receiveAttack(Number(row), Number(col));
+	const result = opponent.gameboard.receiveAttack(Number(row), Number(col));
 	if (result === null) return;
+	message.textContent = "";
 	if (result === false) {
 		isPlayerTurn = false;
-		playComputerTurn();
+		if (isTwoPlayer) {
+			canEndTurn = true;
+			message.textContent = "Miss. Press Enter to end your turn.";
+		} else {
+			playComputerTurn();
+		}
 	}
 	checkWinner();
 	renderBoards();
 });
-
-renderBoards();
