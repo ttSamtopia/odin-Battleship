@@ -78,6 +78,47 @@ test("Places nothing when the ship overlaps another", () => {
 	expect(testGameboard.getShipAt(2, 6)).toBeNull();
 });
 
+//moveShip Tests
+test("Moves the whole ship by the dragged offset", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 0, "horizontal");
+	const ship = testGameboard.getShipAt(0, 0);
+	expect(testGameboard.moveShip(0, 1, 5, 5)).toBe(true);
+	expect(testGameboard.getShipAt(5, 4)).toBe(ship);
+	expect(testGameboard.getShipAt(5, 6)).toBe(ship);
+	expect(testGameboard.getShipAt(0, 0)).toBeNull();
+});
+
+test("A ship can move onto squares it already covers", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 0, "horizontal");
+	expect(testGameboard.moveShip(0, 0, 0, 1)).toBe(true);
+	expect(testGameboard.getShipAt(0, 0)).toBeNull();
+	expect(testGameboard.getShipAt(0, 3)).not.toBeNull();
+});
+
+test("Does not move a ship off the board", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 0, "horizontal");
+	expect(testGameboard.moveShip(0, 0, 0, 8)).toBe(false);
+	expect(testGameboard.getShipAt(0, 0)).not.toBeNull();
+	expect(testGameboard.getShipAt(0, 8)).toBeNull();
+});
+
+test("Does not move a ship onto another", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 0, "horizontal");
+	testGameboard.placeShip(2, 2, 0, "horizontal");
+	const ship = testGameboard.getShipAt(0, 0);
+	expect(testGameboard.moveShip(0, 0, 2, 1)).toBe(false);
+	expect(testGameboard.getShipAt(0, 0)).toBe(ship);
+});
+
+test("Returns false when there is no ship to move", () => {
+	const testGameboard = new Gameboard();
+	expect(testGameboard.moveShip(0, 0, 1, 1)).toBe(false);
+});
+
 //receiveAttack Tests
 test("Hitting a ship registers", () => {
 	const testGameboard = new Gameboard();
