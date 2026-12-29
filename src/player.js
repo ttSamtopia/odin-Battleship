@@ -8,13 +8,39 @@ export class Player {
 }
 
 export class ComputerPlayer extends Player {
+	#openHits = [];
+
 	attack(gameboard) {
-		let successfulTurn = null;
-		while (successfulTurn === null) {
-			const row = Math.floor(Math.random() * 10);
-			const col = Math.floor(Math.random() * 10);
-			successfulTurn = gameboard.receiveAttack(row, col);
+		const targets = this.#findNeighbors();
+		let result = null;
+		let row;
+		let col;
+
+		while (result === null) {
+			if (targets.length > 0) {
+				[row, col] = targets.shift();
+			} else {
+				row = Math.floor(Math.random() * 10);
+				col = Math.floor(Math.random() * 10);
+			}
+			result = gameboard.receiveAttack(row, col);
 		}
-		return successfulTurn;
+		if (result) {
+			this.#openHits.push([row, col]);
+		}
+		return result;
+	}
+
+	#findNeighbors() {
+		const neighbors = [];
+		this.#openHits.forEach(([row, col]) => {
+			neighbors.push(
+				[row - 1, col],
+				[row + 1, col],
+				[row, col - 1],
+				[row, col + 1],
+			);
+		});
+		return neighbors;
 	}
 }
