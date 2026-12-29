@@ -29,6 +29,7 @@ const coverText = document.querySelector("#cover-text");
 const readyButton = document.querySelector("#ready");
 
 let selectedShip = null;
+let isDraggingShip = false;
 let hasStarted = false;
 let isSecondPlacement = false;
 let canEndTurn = false;
@@ -39,7 +40,13 @@ function renderBoards() {
 		ownHeading.textContent = `${current.name}'s board`;
 		enemyHeading.textContent = `${opponent.name}'s board`;
 	}
-	renderBoard(playerBoard, current.gameboard, true, selectedShip);
+	renderBoard(
+		playerBoard,
+		current.gameboard,
+		true,
+		selectedShip,
+		!hasStarted,
+	);
 	renderBoard(enemyBoard, opponent.gameboard, false);
 }
 
@@ -185,6 +192,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 playerBoard.addEventListener("dragstart", (event) => {
+	isDraggingShip = true;
 	event.dataTransfer.setData(
 		"text/plain",
 		JSON.stringify(event.target.dataset),
@@ -205,7 +213,7 @@ playerBoard.addEventListener("dragover", (event) => {
 });
 
 playerBoard.addEventListener("dragenter", (event) => {
-	if (hasStarted || !event.target.classList.contains("cell")) return;
+	if (!isDraggingShip || !event.target.classList.contains("cell")) return;
 	event.target.classList.add("drop-target");
 });
 
@@ -214,6 +222,7 @@ playerBoard.addEventListener("dragleave", (event) => {
 });
 
 playerBoard.addEventListener("dragend", () => {
+	isDraggingShip = false;
 	playerBoard.querySelectorAll(".dragging").forEach((cell) => {
 		cell.classList.remove("dragging");
 	});
@@ -222,6 +231,9 @@ playerBoard.addEventListener("dragend", () => {
 });
 
 playerBoard.addEventListener("drop", (event) => {
+	event.preventDefault();
+	if (!isDraggingShip) return;
+	isDraggingShip = false;
 	if (hasStarted) return;
 	const { row: newRow, col: newCol } = event.target.dataset;
 	const { row: oldRow, col: oldCol } = JSON.parse(

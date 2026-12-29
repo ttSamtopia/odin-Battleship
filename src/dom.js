@@ -7,6 +7,7 @@ export default function renderBoard(
 	gameboard,
 	showShips,
 	selectedShip,
+	isDraggable,
 ) {
 	container.textContent = "";
 	for (let row = 0; row < 10; row++) {
@@ -21,7 +22,7 @@ export default function renderBoard(
 				cell.classList.add("miss");
 			} else if (showShips && gameboard.getShipAt(row, col) !== null) {
 				cell.classList.add("ship");
-				cell.draggable = true;
+				cell.draggable = isDraggable;
 				if (gameboard.getShipAt(row, col) === selectedShip) {
 					cell.classList.add("selected");
 				}
