@@ -106,19 +106,17 @@ export default class Gameboard {
 		}
 
 		const oldCells = this.#findCells(ship);
-		// The square the ship turns around stays put, so turning twice undoes itself
 		if (ship.pivot === null) {
 			ship.pivot = oldCells[0];
 		}
 		const [pivotRow, pivotCol] = ship.pivot;
 		const isHorizontal = oldCells.every(([r]) => r === pivotRow);
-		const turn = (step) =>
+		const turn = (direction) =>
 			oldCells.map((_, i) =>
 				isHorizontal
-					? [pivotRow + i * step, pivotCol]
-					: [pivotRow, pivotCol + i * step],
+					? [pivotRow + i * direction, pivotCol]
+					: [pivotRow, pivotCol + i * direction],
 			);
-		// Down or right first, then up or left
 		return (
 			this.#relocate(ship, oldCells, turn(1)) ||
 			this.#relocate(ship, oldCells, turn(-1))
