@@ -119,6 +119,38 @@ test("Returns false when there is no ship to move", () => {
 	expect(testGameboard.moveShip(0, 0, 1, 1)).toBe(false);
 });
 
+//rotateShip Tests
+test("Rotates a ship around its first square, both ways", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 2, 2, "horizontal");
+	const ship = testGameboard.getShipAt(2, 2);
+	expect(testGameboard.rotateShip(2, 4)).toBe(true);
+	expect(testGameboard.getShipAt(4, 2)).toBe(ship);
+	expect(testGameboard.getShipAt(2, 4)).toBeNull();
+	expect(testGameboard.rotateShip(3, 2)).toBe(true);
+	expect(testGameboard.getShipAt(2, 4)).toBe(ship);
+});
+
+test("Does not rotate a ship off the board", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 9, 0, "horizontal");
+	expect(testGameboard.rotateShip(9, 0)).toBe(false);
+	expect(testGameboard.getShipAt(9, 2)).not.toBeNull();
+});
+
+test("Does not rotate a ship onto another", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 0, "horizontal");
+	testGameboard.placeShip(2, 2, 0, "horizontal");
+	expect(testGameboard.rotateShip(0, 0)).toBe(false);
+	expect(testGameboard.getShipAt(0, 2)).not.toBeNull();
+});
+
+test("Returns false when there is no ship to rotate", () => {
+	const testGameboard = new Gameboard();
+	expect(testGameboard.rotateShip(0, 0)).toBe(false);
+});
+
 //receiveAttack Tests
 test("Hitting a ship registers", () => {
 	const testGameboard = new Gameboard();

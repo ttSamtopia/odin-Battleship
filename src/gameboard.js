@@ -87,18 +87,42 @@ export default class Gameboard {
 			return false;
 		}
 
-		const oldCells = [];
-		for (let row = 0; row < 10; row++) {
-			for (let col = 0; col < 10; col++) {
-				if (this.#board[row][col] === ship) {
-					oldCells.push([row, col]);
-				}
-			}
-		}
+		const oldCells = this.#findCells(ship);
 		const newCells = oldCells.map(([row, col]) => [
 			row + toRow - fromRow,
 			col + toCol - fromCol,
 		]);
+		return this.#relocate(ship, oldCells, newCells);
+	}
+
+	rotateShip(row, col) {
+		const ship = this.#board[row][col];
+		if (ship === null) {
+			return false;
+		}
+
+		const oldCells = this.#findCells(ship);
+		const [headRow, headCol] = oldCells[0];
+		const isHorizontal = oldCells.every(([r]) => r === headRow);
+		const newCells = oldCells.map((_, i) =>
+			isHorizontal ? [headRow + i, headCol] : [headRow, headCol + i],
+		);
+		return this.#relocate(ship, oldCells, newCells);
+	}
+
+	#findCells(ship) {
+		const cells = [];
+		for (let row = 0; row < 10; row++) {
+			for (let col = 0; col < 10; col++) {
+				if (this.#board[row][col] === ship) {
+					cells.push([row, col]);
+				}
+			}
+		}
+		return cells;
+	}
+
+	#relocate(ship, oldCells, newCells) {
 		const isBlocked = newCells.some(
 			([row, col]) =>
 				row < 0 ||
