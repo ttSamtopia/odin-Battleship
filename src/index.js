@@ -88,10 +88,36 @@ playerBoard.addEventListener("dragstart", (event) => {
 		"text/plain",
 		JSON.stringify(event.target.dataset),
 	);
+
+	const { row, col } = event.target.dataset;
+	const ship = player.gameboard.getShipAt(Number(row), Number(col));
+	playerBoard.querySelectorAll(".cell").forEach((cell) => {
+		const { row, col } = cell.dataset;
+		if (player.gameboard.getShipAt(Number(row), Number(col)) === ship) {
+			cell.classList.add("dragging");
+		}
+	});
 });
 
 playerBoard.addEventListener("dragover", (event) => {
 	event.preventDefault();
+});
+
+playerBoard.addEventListener("dragenter", (event) => {
+	if (hasStarted || !event.target.classList.contains("cell")) return;
+	event.target.classList.add("drop-target");
+});
+
+playerBoard.addEventListener("dragleave", (event) => {
+	event.target.classList.remove("drop-target");
+});
+
+playerBoard.addEventListener("dragend", () => {
+	playerBoard.querySelectorAll(".dragging").forEach((cell) => {
+		cell.classList.remove("dragging");
+	});
+	const cell = playerBoard.querySelector(".drop-target");
+	if (cell !== null) cell.classList.remove("drop-target");
 });
 
 playerBoard.addEventListener("drop", (event) => {
@@ -111,7 +137,7 @@ playerBoard.addEventListener("drop", (event) => {
 			Number(newCol),
 		)
 	) {
-		renderBoard(playerBoard, player.gameboard, true, null);
+		renderBoards();
 	}
 });
 
