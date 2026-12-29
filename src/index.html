@@ -13,7 +13,7 @@
 			<button id="vs-computer">vs Computer</button>
 			<button id="two-players">2 players</button>
 		</div>
-		<form id="names" class="hidden">
+		<form id="names" class="names hidden">
 			<label for="name-one">Player 1</label>
 			<input id="name-one" required maxlength="12" pattern=".*\S.*" />
 			<label for="name-two">Player 2</label>
@@ -26,19 +26,21 @@
 		</div>
 		<p id="message"></p>
 		<button id="end-turn" class="hidden">End turn</button>
-		<div class="controls">
-			<button id="shuffle">Shuffle</button>
-			<button id="start">Start game</button>
-		</div>
-		<p id="hint">Click a ship and press R to rotate it.</p>
-		<div class="boards">
-			<div>
-				<h2 id="own-heading">Your board</h2>
-				<div class="board" id="player-board"></div>
+		<div id="game" class="hidden">
+			<div class="controls">
+				<button id="shuffle">Shuffle</button>
+				<button id="start">Start game</button>
 			</div>
-			<div>
-				<h2 id="enemy-heading">Enemy board</h2>
-				<div class="board" id="enemy-board"></div>
+			<p id="hint">Click a ship and press R to rotate it.</p>
+			<div class="boards">
+				<div>
+					<h2 id="own-heading">Your board</h2>
+					<div class="board" id="player-board"></div>
+				</div>
+				<div>
+					<h2 id="enemy-heading">Enemy board</h2>
+					<div class="board" id="enemy-board"></div>
+				</div>
 			</div>
 		</div>
 	</body>

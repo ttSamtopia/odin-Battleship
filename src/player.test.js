@@ -22,3 +22,8 @@ test("Players do not share a gameboard", () => {
 	testPlayer.gameboard.placeShip(1, 0, 0, "horizontal");
 	expect(testComputer.gameboard.getShipAt(0, 0)).toBeNull();
 });
+
+test("Player and ComputerPlayer keep their names", () => {
+	expect(new Player("Sam").name).toBe("Sam");
+	expect(new ComputerPlayer("Computer").name).toBe("Computer");
+});

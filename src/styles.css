@@ -62,14 +62,16 @@ button {
 	border: 2px solid gray;
 }
 
-#names {
-	margin: 1rem 0;
+.names {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 input {
 	font: inherit;
 	padding: 0.5rem;
-	margin: 0 1rem 0 0.5rem;
 }
 
 /* Last, so it beats display rules like .controls */
