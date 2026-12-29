@@ -83,6 +83,38 @@ document.addEventListener("keydown", (event) => {
 	}
 });
 
+playerBoard.addEventListener("dragstart", (event) => {
+	event.dataTransfer.setData(
+		"text/plain",
+		JSON.stringify(event.target.dataset),
+	);
+});
+
+playerBoard.addEventListener("dragover", (event) => {
+	event.preventDefault();
+});
+
+playerBoard.addEventListener("drop", (event) => {
+	if (hasStarted) return;
+	const { row: newRow, col: newCol } = event.target.dataset;
+	const { row: oldRow, col: oldCol } = JSON.parse(
+		event.dataTransfer.getData("text/plain"),
+	);
+	if (!newRow || !newCol || !oldRow || !oldCol) {
+		return false;
+	}
+	if (
+		player.gameboard.moveShip(
+			Number(oldRow),
+			Number(oldCol),
+			Number(newRow),
+			Number(newCol),
+		)
+	) {
+		renderBoard(playerBoard, player.gameboard, true, null);
+	}
+});
+
 enemyBoard.addEventListener("click", (event) => {
 	const { row, col } = event.target.dataset;
 	if (!isPlayerTurn || row === undefined || col === undefined) return;
