@@ -36,6 +36,21 @@ test("ComputerPlayer shoots next to a hit", () => {
 	expect(isAbove || isBelow || isLeft || isRight).toBe(true);
 });
 
+test("ComputerPlayer finishes a ship in the corner", () => {
+	const computer = new ComputerPlayer();
+	const { gameboard } = new Player();
+	gameboard.placeShip(2, 0, 0, "horizontal");
+	while (gameboard.hits.length === 0) {
+		computer.attack(gameboard);
+	}
+
+	for (let i = 0; i < 3 && !gameboard.checkAllShipsSunk(); i++) {
+		computer.attack(gameboard);
+	}
+
+	expect(gameboard.checkAllShipsSunk()).toBe(true);
+});
+
 test("Players do not share a gameboard", () => {
 	const testPlayer = new Player();
 	const testComputer = new ComputerPlayer();
