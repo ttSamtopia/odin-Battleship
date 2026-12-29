@@ -14,9 +14,13 @@ const startButton = document.querySelector("#start");
 const playerBoard = document.querySelector("#player-board");
 const enemyBoard = document.querySelector("#enemy-board");
 const message = document.querySelector("#message");
+const hint = document.querySelector("#hint");
+
+let selectedShip = null;
+let hasStarted = false;
 
 function renderBoards() {
-	renderBoard(playerBoard, player.gameboard, true);
+	renderBoard(playerBoard, player.gameboard, true, selectedShip);
 	renderBoard(enemyBoard, enemy.gameboard, false);
 }
 
@@ -46,13 +50,37 @@ function checkWinner() {
 shuffleButton.addEventListener("click", () => {
 	player.gameboard = new Gameboard();
 	player.gameboard.placeShipsRandomly(fleetLengths);
+	selectedShip = null;
 	renderBoards();
 });
 
 startButton.addEventListener("click", () => {
 	isPlayerTurn = true;
+	hasStarted = true;
+	selectedShip = null;
+	hint.textContent = "";
 	shuffleButton.setAttribute("disabled", "");
 	startButton.setAttribute("disabled", "");
+	renderBoards();
+});
+
+playerBoard.addEventListener("click", (event) => {
+	const { row, col } = event.target.dataset;
+	if (hasStarted || row === undefined || col === undefined) return;
+	selectedShip = player.gameboard.getShipAt(Number(row), Number(col));
+	renderBoards();
+});
+
+document.addEventListener("keydown", (event) => {
+	if (event.key.toLowerCase() !== "r" || event.ctrlKey || event.metaKey) {
+		return;
+	}
+	const cell = playerBoard.querySelector(".selected");
+	if (cell === null) return;
+	const { row, col } = cell.dataset;
+	if (player.gameboard.rotateShip(Number(row), Number(col))) {
+		renderBoards();
+	}
 });
 
 enemyBoard.addEventListener("click", (event) => {

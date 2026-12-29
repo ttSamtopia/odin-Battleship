@@ -2,7 +2,12 @@ function isListed(shots, row, col) {
 	return shots.some(([r, c]) => r === row && c === col);
 }
 
-export default function renderBoard(container, gameboard, showShips) {
+export default function renderBoard(
+	container,
+	gameboard,
+	showShips,
+	selectedShip,
+) {
 	container.textContent = "";
 	for (let row = 0; row < 10; row++) {
 		for (let col = 0; col < 10; col++) {
@@ -16,6 +21,9 @@ export default function renderBoard(container, gameboard, showShips) {
 				cell.classList.add("miss");
 			} else if (showShips && gameboard.getShipAt(row, col) !== null) {
 				cell.classList.add("ship");
+				if (gameboard.getShipAt(row, col) === selectedShip) {
+					cell.classList.add("selected");
+				}
 			}
 			container.appendChild(cell);
 		}
