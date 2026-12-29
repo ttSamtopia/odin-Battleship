@@ -1,10 +1,40 @@
 import { Player, ComputerPlayer } from "./player.js";
 
+//Player Tests
 test("Player has its own gameboard", () => {
 	const testPlayer = new Player();
 	expect(testPlayer.gameboard.getShipAt(0, 0)).toBeNull();
 });
 
+test("Players do not share a gameboard", () => {
+	const testPlayer = new Player();
+	const testComputer = new ComputerPlayer();
+	testPlayer.gameboard.placeShip(1, 0, 0, "horizontal");
+	expect(testComputer.gameboard.getShipAt(0, 0)).toBeNull();
+});
+
+test("Player and ComputerPlayer keep their names", () => {
+	expect(new Player("Sam").name).toBe("Sam");
+	expect(new ComputerPlayer("Computer").name).toBe("Computer");
+});
+
+//shuffleShips Tests
+test("shuffleShips gives the player a fresh fleet of 17 squares", () => {
+	const testPlayer = new Player();
+	testPlayer.shuffleShips();
+	testPlayer.shuffleShips();
+	let shipCells = 0;
+	for (let row = 0; row < 10; row++) {
+		for (let col = 0; col < 10; col++) {
+			if (testPlayer.gameboard.getShipAt(row, col) !== null) {
+				shipCells++;
+			}
+		}
+	}
+	expect(shipCells).toBe(17);
+});
+
+//attack Tests
 test("ComputerPlayer never attacks the same square twice", () => {
 	const computer = new ComputerPlayer();
 	const opponent = new Player();
@@ -84,33 +114,7 @@ test("ComputerPlayer keeps hunting a ship touching a sunk one", () => {
 	expect(gameboard.checkAllShipsSunk()).toBe(true);
 });
 
-test("Players do not share a gameboard", () => {
-	const testPlayer = new Player();
-	const testComputer = new ComputerPlayer();
-	testPlayer.gameboard.placeShip(1, 0, 0, "horizontal");
-	expect(testComputer.gameboard.getShipAt(0, 0)).toBeNull();
-});
-
-test("Player and ComputerPlayer keep their names", () => {
-	expect(new Player("Sam").name).toBe("Sam");
-	expect(new ComputerPlayer("Computer").name).toBe("Computer");
-});
-
-test("shuffleShips gives the player a fresh fleet of 17 squares", () => {
-	const testPlayer = new Player();
-	testPlayer.shuffleShips();
-	testPlayer.shuffleShips();
-	let shipCells = 0;
-	for (let row = 0; row < 10; row++) {
-		for (let col = 0; col < 10; col++) {
-			if (testPlayer.gameboard.getShipAt(row, col) !== null) {
-				shipCells++;
-			}
-		}
-	}
-	expect(shipCells).toBe(17);
-});
-
+//takeTurn Tests
 test("takeTurn shoots again after a hit and stops after a miss", () => {
 	const computer = new ComputerPlayer();
 	const { gameboard } = new Player();

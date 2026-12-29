@@ -265,6 +265,26 @@ test("An attack outside the board is not saved", () => {
 	expect(testGameboard.misses).toHaveLength(0);
 });
 
+//isHit and isMiss Tests
+test("isHit is true only for a square that was hit", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(1, 0, 0, "horizontal");
+	testGameboard.receiveAttack(0, 0);
+	testGameboard.receiveAttack(5, 5);
+	expect(testGameboard.isHit(0, 0)).toBe(true);
+	expect(testGameboard.isHit(5, 5)).toBe(false);
+});
+
+test("isMiss is true only for a square that was missed", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(1, 0, 0, "horizontal");
+	testGameboard.receiveAttack(0, 0);
+	testGameboard.receiveAttack(5, 5);
+	expect(testGameboard.isMiss(5, 5)).toBe(true);
+	expect(testGameboard.isMiss(0, 0)).toBe(false);
+});
+
+//checkAllShipsSunk Tests
 test("All ships are sunk once every ship has taken all its hits", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(2, 0, 0, "horizontal");
@@ -302,23 +322,4 @@ test("Randomly placed ships cover exactly their combined length", () => {
 		}
 	}
 	expect(shipCells).toBe(17);
-});
-
-//isHit and isMiss Tests
-test("isHit is true only for a square that was hit", () => {
-	const testGameboard = new Gameboard();
-	testGameboard.placeShip(1, 0, 0, "horizontal");
-	testGameboard.receiveAttack(0, 0);
-	testGameboard.receiveAttack(5, 5);
-	expect(testGameboard.isHit(0, 0)).toBe(true);
-	expect(testGameboard.isHit(5, 5)).toBe(false);
-});
-
-test("isMiss is true only for a square that was missed", () => {
-	const testGameboard = new Gameboard();
-	testGameboard.placeShip(1, 0, 0, "horizontal");
-	testGameboard.receiveAttack(0, 0);
-	testGameboard.receiveAttack(5, 5);
-	expect(testGameboard.isMiss(5, 5)).toBe(true);
-	expect(testGameboard.isMiss(0, 0)).toBe(false);
 });

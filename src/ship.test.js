@@ -1,11 +1,13 @@
 import Ship from "./ship.js";
 
+//hit Tests
 test("Hit method adds one hit", () => {
 	const testShip = new Ship(4);
 	testShip.hit();
 	expect(testShip.hits).toBe(1);
 });
 
+//isSunk Tests
 test("A new ship is not sunk", () => {
 	const testShip = new Ship(4);
 	expect(testShip.isSunk()).toBe(false);
