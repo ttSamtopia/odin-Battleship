@@ -1,4 +1,53 @@
-export default function renderBoard(
+const modeButtons = document.querySelector("#mode");
+const namesForm = document.querySelector("#names");
+const game = document.querySelector("#game");
+const cover = document.querySelector("#cover");
+const coverText = document.querySelector("#cover-text");
+const message = document.querySelector("#message");
+const hint = document.querySelector("#hint");
+const ownHeading = document.querySelector("#own-heading");
+const enemyHeading = document.querySelector("#enemy-heading");
+const shuffleButton = document.querySelector("#shuffle");
+const startButton = document.querySelector("#start");
+
+export function showNameForm() {
+	modeButtons.classList.add("hidden");
+	namesForm.classList.remove("hidden");
+}
+
+export function showGame() {
+	modeButtons.classList.add("hidden");
+	namesForm.classList.add("hidden");
+	cover.classList.add("hidden");
+	game.classList.remove("hidden");
+}
+
+export function showCoverScreen(name) {
+	coverText.textContent = `Pass the device to ${name}`;
+	game.classList.add("hidden");
+	cover.classList.remove("hidden");
+}
+
+export function isCoverShown() {
+	return !cover.classList.contains("hidden");
+}
+
+export function showMessage(text) {
+	message.textContent = text;
+}
+
+export function showNames(ownName, enemyName) {
+	ownHeading.textContent = `${ownName}'s board`;
+	enemyHeading.textContent = `${enemyName}'s board`;
+}
+
+export function lockPlacement() {
+	hint.textContent = "";
+	shuffleButton.setAttribute("disabled", "");
+	startButton.setAttribute("disabled", "");
+}
+
+export function renderBoard(
 	container,
 	gameboard,
 	showShips,

@@ -1,5 +1,14 @@
 import { Player, ComputerPlayer } from "./player.js";
-import renderBoard from "./dom.js";
+import {
+	renderBoard,
+	showNameForm,
+	showGame,
+	showCoverScreen,
+	isCoverShown,
+	showMessage,
+	showNames,
+	lockPlacement,
+} from "./dom.js";
 
 let current = new Player("You");
 let opponent = null;
@@ -10,19 +19,11 @@ const shuffleButton = document.querySelector("#shuffle");
 const startButton = document.querySelector("#start");
 const playerBoard = document.querySelector("#player-board");
 const enemyBoard = document.querySelector("#enemy-board");
-const message = document.querySelector("#message");
-const hint = document.querySelector("#hint");
-const modeButtons = document.querySelector("#mode");
 const computerButton = document.querySelector("#vs-computer");
 const twoPlayerButton = document.querySelector("#two-players");
 const namesForm = document.querySelector("#names");
 const nameOne = document.querySelector("#name-one");
 const nameTwo = document.querySelector("#name-two");
-const game = document.querySelector("#game");
-const ownHeading = document.querySelector("#own-heading");
-const enemyHeading = document.querySelector("#enemy-heading");
-const cover = document.querySelector("#cover");
-const coverText = document.querySelector("#cover-text");
 const readyButton = document.querySelector("#ready");
 
 let selectedShip = null;
@@ -34,8 +35,7 @@ let isEnterHeld = false;
 
 function renderBoards() {
 	if (isTwoPlayer) {
-		ownHeading.textContent = `${current.name}'s board`;
-		enemyHeading.textContent = `${opponent.name}'s board`;
+		showNames(current.name, opponent.name);
 	}
 	renderBoard(
 		playerBoard,
@@ -57,9 +57,7 @@ function playComputerTurn() {
 function startGame(secondPlayer) {
 	opponent = secondPlayer;
 	opponent.shuffleShips();
-	modeButtons.classList.add("hidden");
-	namesForm.classList.add("hidden");
-	game.classList.remove("hidden");
+	showGame();
 	renderBoards();
 }
 
@@ -72,13 +70,11 @@ function switchPlayers() {
 function showCover() {
 	selectedShip = null;
 	renderBoards();
-	coverText.textContent = `Pass the device to ${current.name}`;
-	game.classList.add("hidden");
-	cover.classList.remove("hidden");
+	showCoverScreen(current.name);
 }
 
 function announceWinner(name) {
-	message.textContent = name === "You" ? "You win!" : `${name} wins!`;
+	showMessage(name === "You" ? "You win!" : `${name} wins!`);
 	isPlayerTurn = false;
 }
 
@@ -95,8 +91,7 @@ computerButton.addEventListener("click", () => {
 });
 
 twoPlayerButton.addEventListener("click", () => {
-	modeButtons.classList.add("hidden");
-	namesForm.classList.remove("hidden");
+	showNameForm();
 });
 
 namesForm.addEventListener("submit", (event) => {
@@ -113,19 +108,18 @@ shuffleButton.addEventListener("click", () => {
 });
 
 readyButton.addEventListener("click", () => {
-	cover.classList.add("hidden");
-	game.classList.remove("hidden");
+	showGame();
 	if (hasStarted) isPlayerTurn = true;
 });
 
 document.addEventListener("keydown", (event) => {
 	if (event.key !== "Enter" || isEnterHeld) return;
 	isEnterHeld = true;
-	if (!cover.classList.contains("hidden")) {
+	if (isCoverShown()) {
 		readyButton.click();
 	} else if (canEndTurn) {
 		canEndTurn = false;
-		message.textContent = "";
+		showMessage("");
 		switchPlayers();
 		showCover();
 	}
@@ -145,9 +139,7 @@ startButton.addEventListener("click", () => {
 	isPlayerTurn = true;
 	hasStarted = true;
 	selectedShip = null;
-	hint.textContent = "";
-	shuffleButton.setAttribute("disabled", "");
-	startButton.setAttribute("disabled", "");
+	lockPlacement();
 
 	const isSecondStarting = Math.random() < 0.5;
 	if (isTwoPlayer) {
@@ -156,7 +148,7 @@ startButton.addEventListener("click", () => {
 		return;
 	}
 	if (isSecondStarting) {
-		message.textContent = "Computer went first.";
+		showMessage("Computer went first.");
 		playComputerTurn();
 		checkWinner();
 	}
@@ -250,12 +242,12 @@ enemyBoard.addEventListener("click", (event) => {
 	if (!isPlayerTurn || row === undefined || col === undefined) return;
 	const result = opponent.gameboard.receiveAttack(Number(row), Number(col));
 	if (result === null) return;
-	message.textContent = "";
+	showMessage("");
 	if (result === false) {
 		isPlayerTurn = false;
 		if (isTwoPlayer) {
 			canEndTurn = true;
-			message.textContent = "Miss. Press Enter to end your turn.";
+			showMessage("Miss. Press Enter to end your turn.");
 		} else {
 			playComputerTurn();
 		}
