@@ -9,7 +9,23 @@
 	</head>
 	<body>
 		<h1>Battleship</h1>
+		<div id="mode" class="controls">
+			<button id="vs-computer">vs Computer</button>
+			<button id="two-players">2 players</button>
+		</div>
+		<form id="names" class="hidden">
+			<label for="name-one">Player 1</label>
+			<input id="name-one" required maxlength="12" pattern=".*\S.*" />
+			<label for="name-two">Player 2</label>
+			<input id="name-two" required maxlength="12" pattern=".*\S.*" />
+			<button type="submit">Continue</button>
+		</form>
+		<div id="cover" class="hidden">
+			<p id="cover-text"></p>
+			<button id="ready">Ready</button>
+		</div>
 		<p id="message"></p>
+		<button id="end-turn" class="hidden">End turn</button>
 		<div class="controls">
 			<button id="shuffle">Shuffle</button>
 			<button id="start">Start game</button>
@@ -17,11 +33,11 @@
 		<p id="hint">Click a ship and press R to rotate it.</p>
 		<div class="boards">
 			<div>
-				<h2>Your board</h2>
+				<h2 id="own-heading">Your board</h2>
 				<div class="board" id="player-board"></div>
 			</div>
 			<div>
-				<h2>Enemy board</h2>
+				<h2 id="enemy-heading">Enemy board</h2>
 				<div class="board" id="enemy-board"></div>
 			</div>
 		</div>
