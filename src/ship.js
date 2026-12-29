@@ -3,6 +3,7 @@ export default class Ship {
 
 	constructor(length) {
 		this.length = length;
+		this.pivot = null;
 	}
 
 	get hits() {

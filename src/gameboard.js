@@ -81,6 +81,79 @@ export default class Gameboard {
 		return true;
 	}
 
+	moveShip(fromRow, fromCol, toRow, toCol) {
+		const ship = this.#board[fromRow][fromCol];
+		if (ship === null) {
+			return false;
+		}
+
+		const oldCells = this.#findCells(ship);
+		const newCells = oldCells.map(([row, col]) => [
+			row + toRow - fromRow,
+			col + toCol - fromCol,
+		]);
+		const isMoved = this.#relocate(ship, oldCells, newCells);
+		if (isMoved) {
+			ship.pivot = null;
+		}
+		return isMoved;
+	}
+
+	rotateShip(row, col) {
+		const ship = this.#board[row][col];
+		if (ship === null) {
+			return false;
+		}
+
+		const oldCells = this.#findCells(ship);
+		if (ship.pivot === null) {
+			ship.pivot = oldCells[0];
+		}
+		const [pivotRow, pivotCol] = ship.pivot;
+		const isHorizontal = oldCells.every(([r]) => r === pivotRow);
+		const turn = (direction) =>
+			oldCells.map((_, i) =>
+				isHorizontal
+					? [pivotRow + i * direction, pivotCol]
+					: [pivotRow, pivotCol + i * direction],
+			);
+		return (
+			this.#relocate(ship, oldCells, turn(1)) ||
+			this.#relocate(ship, oldCells, turn(-1))
+		);
+	}
+
+	#findCells(ship) {
+		const cells = [];
+		for (let row = 0; row < 10; row++) {
+			for (let col = 0; col < 10; col++) {
+				if (this.#board[row][col] === ship) {
+					cells.push([row, col]);
+				}
+			}
+		}
+		return cells;
+	}
+
+	#relocate(ship, oldCells, newCells) {
+		const isBlocked = newCells.some(
+			([row, col]) =>
+				row < 0 ||
+				row > 9 ||
+				col < 0 ||
+				col > 9 ||
+				(this.#board[row][col] !== null &&
+					this.#board[row][col] !== ship),
+		);
+		if (isBlocked) {
+			return false;
+		}
+
+		oldCells.forEach(([row, col]) => (this.#board[row][col] = null));
+		newCells.forEach(([row, col]) => (this.#board[row][col] = ship));
+		return true;
+	}
+
 	placeShipsRandomly(lengths) {
 		lengths.forEach((length) => {
 			let isPlaced = false;

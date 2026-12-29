@@ -36,6 +36,23 @@ button {
 	background: gray;
 }
 
+.cell[draggable="true"] {
+	cursor: grab;
+}
+
+.selected {
+	background: dimgray;
+	outline: 2px solid black;
+}
+
+.dragging {
+	opacity: 0.4;
+}
+
+.drop-target {
+	outline: 2px dashed black;
+}
+
 .hit {
 	background: crimson;
 }
