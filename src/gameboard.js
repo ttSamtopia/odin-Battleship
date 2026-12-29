@@ -92,7 +92,11 @@ export default class Gameboard {
 			row + toRow - fromRow,
 			col + toCol - fromCol,
 		]);
-		return this.#relocate(ship, oldCells, newCells);
+		const isMoved = this.#relocate(ship, oldCells, newCells);
+		if (isMoved) {
+			ship.pivot = null;
+		}
+		return isMoved;
 	}
 
 	rotateShip(row, col) {
@@ -102,12 +106,23 @@ export default class Gameboard {
 		}
 
 		const oldCells = this.#findCells(ship);
-		const [headRow, headCol] = oldCells[0];
-		const isHorizontal = oldCells.every(([r]) => r === headRow);
-		const newCells = oldCells.map((_, i) =>
-			isHorizontal ? [headRow + i, headCol] : [headRow, headCol + i],
+		// The square the ship turns around stays put, so turning twice undoes itself
+		if (ship.pivot === null) {
+			ship.pivot = oldCells[0];
+		}
+		const [pivotRow, pivotCol] = ship.pivot;
+		const isHorizontal = oldCells.every(([r]) => r === pivotRow);
+		const turn = (step) =>
+			oldCells.map((_, i) =>
+				isHorizontal
+					? [pivotRow + i * step, pivotCol]
+					: [pivotRow, pivotCol + i * step],
+			);
+		// Down or right first, then up or left
+		return (
+			this.#relocate(ship, oldCells, turn(1)) ||
+			this.#relocate(ship, oldCells, turn(-1))
 		);
-		return this.#relocate(ship, oldCells, newCells);
 	}
 
 	#findCells(ship) {

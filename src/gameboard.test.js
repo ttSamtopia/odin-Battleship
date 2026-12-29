@@ -131,11 +131,52 @@ test("Rotates a ship around its first square, both ways", () => {
 	expect(testGameboard.getShipAt(2, 4)).toBe(ship);
 });
 
-test("Does not rotate a ship off the board", () => {
+test("Rotates a ship upwards when there is no room below", () => {
 	const testGameboard = new Gameboard();
 	testGameboard.placeShip(3, 9, 0, "horizontal");
-	expect(testGameboard.rotateShip(9, 0)).toBe(false);
-	expect(testGameboard.getShipAt(9, 2)).not.toBeNull();
+	const ship = testGameboard.getShipAt(9, 0);
+	expect(testGameboard.rotateShip(9, 0)).toBe(true);
+	expect(testGameboard.getShipAt(7, 0)).toBe(ship);
+	expect(testGameboard.getShipAt(9, 2)).toBeNull();
+});
+
+test("Rotates a ship leftwards when there is no room to the right", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 9, "vertical");
+	const ship = testGameboard.getShipAt(0, 9);
+	expect(testGameboard.rotateShip(0, 9)).toBe(true);
+	expect(testGameboard.getShipAt(0, 7)).toBe(ship);
+	expect(testGameboard.getShipAt(2, 9)).toBeNull();
+});
+
+test("Rotating twice on the bottom row puts the ship back", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 9, 0, "horizontal");
+	const ship = testGameboard.getShipAt(9, 0);
+	testGameboard.rotateShip(9, 0);
+	testGameboard.rotateShip(7, 0);
+	expect(testGameboard.getShipAt(9, 2)).toBe(ship);
+	expect(testGameboard.getShipAt(7, 0)).toBeNull();
+});
+
+test("Rotating twice in the last column puts the ship back", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 0, 9, "vertical");
+	const ship = testGameboard.getShipAt(0, 9);
+	testGameboard.rotateShip(0, 9);
+	testGameboard.rotateShip(0, 7);
+	expect(testGameboard.getShipAt(2, 9)).toBe(ship);
+	expect(testGameboard.getShipAt(0, 7)).toBeNull();
+});
+
+test("A moved ship rotates around its new first square", () => {
+	const testGameboard = new Gameboard();
+	testGameboard.placeShip(3, 9, 0, "horizontal");
+	const ship = testGameboard.getShipAt(9, 0);
+	testGameboard.rotateShip(9, 0);
+	testGameboard.moveShip(7, 0, 2, 4);
+	testGameboard.rotateShip(2, 4);
+	expect(testGameboard.getShipAt(2, 6)).toBe(ship);
 });
 
 test("Does not rotate a ship onto another", () => {
