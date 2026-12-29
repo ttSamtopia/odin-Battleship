@@ -1,7 +1,3 @@
-function isListed(shots, row, col) {
-	return shots.some(([r, c]) => r === row && c === col);
-}
-
 export default function renderBoard(
 	container,
 	gameboard,
@@ -16,9 +12,9 @@ export default function renderBoard(
 			cell.classList.add("cell");
 			cell.dataset.row = row;
 			cell.dataset.col = col;
-			if (isListed(gameboard.hits, row, col)) {
+			if (gameboard.isHit(row, col)) {
 				cell.classList.add("hit");
-			} else if (isListed(gameboard.misses, row, col)) {
+			} else if (gameboard.isMiss(row, col)) {
 				cell.classList.add("miss");
 			} else if (showShips && gameboard.getShipAt(row, col) !== null) {
 				cell.classList.add("ship");

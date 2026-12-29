@@ -28,9 +28,16 @@ export default class Gameboard {
 		return this.#board[row][col];
 	}
 
-	#wasAttacked(row, col) {
-		const attacked = this.#hits.concat(this.#misses);
-		return attacked.some(([r, c]) => r === row && c === col);
+	isHit(row, col) {
+		return this.#isListed(this.#hits, row, col);
+	}
+
+	isMiss(row, col) {
+		return this.#isListed(this.#misses, row, col);
+	}
+
+	#isListed(shots, row, col) {
+		return shots.some(([r, c]) => r === row && c === col);
 	}
 
 	receiveAttack(row, col) {
@@ -39,7 +46,8 @@ export default class Gameboard {
 			row > 9 ||
 			col < 0 ||
 			col > 9 ||
-			this.#wasAttacked(row, col)
+			this.isHit(row, col) ||
+			this.isMiss(row, col)
 		) {
 			return null;
 		}
