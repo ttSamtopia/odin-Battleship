@@ -1,13 +1,10 @@
 import { Player, ComputerPlayer } from "./player.js";
 import renderBoard from "./dom.js";
-import Gameboard from "./gameboard.js";
-
-const fleetLengths = [5, 4, 3, 3, 2];
 
 let current = new Player("You");
 let opponent = null;
 let isTwoPlayer = false;
-current.gameboard.placeShipsRandomly(fleetLengths);
+current.shuffleShips();
 
 const shuffleButton = document.querySelector("#shuffle");
 const startButton = document.querySelector("#start");
@@ -53,16 +50,13 @@ function renderBoards() {
 let isPlayerTurn = false;
 
 function playComputerTurn() {
-	let isHit = true;
-	while (isHit && !current.gameboard.checkAllShipsSunk()) {
-		isHit = opponent.attack(current.gameboard);
-	}
+	opponent.takeTurn(current.gameboard);
 	isPlayerTurn = true;
 }
 
 function startGame(secondPlayer) {
 	opponent = secondPlayer;
-	opponent.gameboard.placeShipsRandomly(fleetLengths);
+	opponent.shuffleShips();
 	modeButtons.classList.add("hidden");
 	namesForm.classList.add("hidden");
 	game.classList.remove("hidden");
@@ -113,8 +107,7 @@ namesForm.addEventListener("submit", (event) => {
 });
 
 shuffleButton.addEventListener("click", () => {
-	current.gameboard = new Gameboard();
-	current.gameboard.placeShipsRandomly(fleetLengths);
+	current.shuffleShips();
 	selectedShip = null;
 	renderBoards();
 });

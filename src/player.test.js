@@ -95,3 +95,48 @@ test("Player and ComputerPlayer keep their names", () => {
 	expect(new Player("Sam").name).toBe("Sam");
 	expect(new ComputerPlayer("Computer").name).toBe("Computer");
 });
+
+test("shuffleShips gives the player a fresh fleet of 17 squares", () => {
+	const testPlayer = new Player();
+	testPlayer.shuffleShips();
+	testPlayer.shuffleShips();
+	let shipCells = 0;
+	for (let row = 0; row < 10; row++) {
+		for (let col = 0; col < 10; col++) {
+			if (testPlayer.gameboard.getShipAt(row, col) !== null) {
+				shipCells++;
+			}
+		}
+	}
+	expect(shipCells).toBe(17);
+});
+
+test("takeTurn shoots again after a hit and stops after a miss", () => {
+	const computer = new ComputerPlayer();
+	const { gameboard } = new Player();
+	gameboard.placeShip(1, 5, 5, "horizontal");
+	gameboard.placeShip(1, 0, 0, "horizontal");
+	jest.spyOn(Math, "random")
+		.mockReturnValueOnce(0.5)
+		.mockReturnValueOnce(0.5)
+		.mockReturnValueOnce(0.9)
+		.mockReturnValueOnce(0.9);
+
+	computer.takeTurn(gameboard);
+
+	expect(gameboard.hits).toEqual([[5, 5]]);
+	expect(gameboard.misses).toEqual([[9, 9]]);
+});
+
+test("takeTurn stops once every ship is sunk", () => {
+	const computer = new ComputerPlayer();
+	const { gameboard } = new Player();
+	gameboard.placeShip(1, 5, 5, "horizontal");
+	jest.spyOn(Math, "random")
+		.mockReturnValueOnce(0.5)
+		.mockReturnValueOnce(0.5);
+
+	computer.takeTurn(gameboard);
+
+	expect(gameboard.misses).toEqual([]);
+});

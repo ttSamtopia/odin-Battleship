@@ -1,14 +1,28 @@
 import Gameboard from "./gameboard.js";
 
+const fleetLengths = [5, 4, 3, 3, 2];
+
 export class Player {
 	constructor(name) {
 		this.name = name;
 		this.gameboard = new Gameboard();
 	}
+
+	shuffleShips() {
+		this.gameboard = new Gameboard();
+		this.gameboard.placeShipsRandomly(fleetLengths);
+	}
 }
 
 export class ComputerPlayer extends Player {
 	#openHits = [];
+
+	takeTurn(gameboard) {
+		let isHit = true;
+		while (isHit && !gameboard.checkAllShipsSunk()) {
+			isHit = this.attack(gameboard);
+		}
+	}
 
 	attack(gameboard) {
 		const targets = this.#findNeighbors();
